@@ -1,8 +1,8 @@
 /* Database access uses the signed-in user's JWT. RLS is enforced by Supabase. */
 window.createAccountingStore = (client, ownerId) => {
   const table = 'accounting_entries';
-  const fields = 'id,date,customer,service,cents,note,version';
-  const payload = r => ({owner_id:ownerId,id:r.id,date:r.date,customer:r.customer,service:r.service,cents:r.cents,note:r.note});
+  const fields = 'id,date,customer,service,cents,note,version,kind';
+  const payload = r => ({owner_id:ownerId,id:r.id,date:r.date,customer:r.customer,service:r.service,cents:r.cents,note:r.note,kind:r.kind||'income'});
   function check(result) { if (result.error) throw result.error; return result.data; }
   const conflict = () => Object.assign(new Error('รายการถูกเปลี่ยนจากเครื่องอื่นแล้ว กรุณาโหลดข้อมูลล่าสุดก่อนแก้ไขอีกครั้ง'),{code:'CONFLICT'});
   return {

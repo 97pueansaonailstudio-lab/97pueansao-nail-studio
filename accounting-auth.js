@@ -25,7 +25,7 @@
   const client = window.supabase.createClient('https://bfavtiawdvrifhnsmsbt.supabase.co', 'sb_publishable_yBX-u-TbyHDOR0FZjTVT1A_V0CqvSPD');
   function loadAccounting() {
     if (!loading) loading = new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = 'accounting.js';
+      const script = document.createElement('script'); script.src = 'accounting.js?v=withdrawal1';
       script.onload = resolve; script.onerror = () => { loading = null; script.remove(); reject(new Error('load')); };
       document.head.append(script);
     });

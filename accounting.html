@@ -5,10 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>บัญชีร้าน | 97Pueansao</title>
-    <link rel="stylesheet" href="accounting.css">
+    <link rel="stylesheet" href="accounting.css?v=withdrawal1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="accounting-db.js" defer></script>
-    <script src="accounting-auth.js" defer></script>
+    <script src="accounting-db.js?v=withdrawal1" defer></script>
+    <script src="accounting-auth.js?v=withdrawal1" defer></script>
 </head>
 
 <body>
@@ -35,7 +35,7 @@
                 <h1>Dashboard บัญชีร้าน</h1>
                 <p class="muted" id="todayLabel"></p>
             </div>
-            <div class="tools"><button id="backup" type="button">สำรองข้อมูล</button><label
+            <div class="tools"><button id="withdraw" class="save" type="button">− เบิกเงิน</button><button id="backup" type="button">สำรองข้อมูล</button><label
                     class="button">นำเข้าข้อมูล<input id="import" type="file" accept="application/json,.json"
                         hidden></label></div>
         </div>
@@ -52,13 +52,14 @@
                     id="monthCount">0</strong><small>รายการบริการที่บันทึก</small></article>
             <article class="stat"><span>เฉลี่ยต่อรายการ</span><strong
                     id="average">฿0.00</strong><small>คำนวณจากเดือนที่เลือก</small></article>
+        <article class="stat"><span>ยอดเบิกเดือนที่เลือก</span><strong id="withdrawTotal">฿0.00</strong><small id="withdrawCount">0 รายการ</small></article><article class="stat"><span>คงเหลือเดือนที่เลือก</span><strong id="netTotal">฿0.00</strong><small>รายรับ − ยอดเบิก (ไม่รวมยอดยกมา)</small></article>
         </section>
         <div class="workspace">
             <section class="panel entry">
                 <div class="section-title"><span class="step">+</span>
                     <h2 id="formTitle">บันทึกรายรับ</h2>
                 </div>
-                <form id="entryForm"><label>วันที่ให้บริการ<input id="date" type="date"
+                <div class="entry-modes"><button id="incomeMode" type="button" aria-pressed="true">รายรับ</button><button id="withdrawMode" type="button" aria-pressed="false">เบิกเงิน</button></div><form id="entryForm"><label>วันที่ทำรายการ<input id="date" type="date"
                             required></label><label>ลูกค้าลำดับที่<select id="customer"
                             required></select></label><label>บริการ / ตัวเลือก<select id="service" required>
                             <option value="">เลือกบริการ</option>
@@ -80,7 +81,7 @@
                 <div class="section-title ledger-title">
                     <div>
                         <p class="eyebrow">INCOME RECORDS</p>
-                        <h2>รายการรายรับ</h2>
+                        <h2>รายการรายรับ / เบิกเงิน</h2>
                     </div><label class="month-filter">เดือนที่แสดง<input id="month" type="month" required></label>
                 </div>
                 <div class="table-wrap">
@@ -105,7 +106,7 @@
                 <div id="chart" class="chart" aria-label="รายรับ 7 วันล่าสุด"></div>
             </section>
         </div>
-        <footer>97Pueansao nail studio <span>ยอดที่แสดงคือรายรับ ยังไม่หักค่าใช้จ่าย</span></footer>
+        <footer>97Pueansao nail studio <span>ยอดคงเหลือคำนวณจากรายรับหักยอดเบิกในเดือนที่เลือก ไม่ใช่ยอดบัญชีธนาคาร</span></footer>
     </main>
     <dialog id="deleteDialog">
         <h2>ลบรายการนี้?</h2>
