@@ -5,10 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>บัญชีร้าน | 97Pueansao</title>
-    <link rel="stylesheet" href="accounting.css?v=withdrawal1">
+    <link rel="stylesheet" href="accounting.css?v=settle2">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="accounting-db.js?v=withdrawal1" defer></script>
-    <script src="accounting-auth.js?v=withdrawal1" defer></script>
+    <script src="accounting-db.js?v=settle2" defer></script>
+    <script src="accounting-auth.js?v=settle2" defer></script>
 </head>
 
 <body>
@@ -44,12 +44,12 @@
         <div id="localMigration" class="notice" hidden><p id="localCount"></p><button id="migrate" type="button">ย้ายข้อมูลเดิมเข้าบัญชีนี้</button></div>
         <p id="message" role="status" aria-live="polite"></p>
         <section class="stats" aria-label="สรุปรายรับ">
-            <article class="stat primary"><span>รายรับวันนี้</span><strong id="todayTotal">฿0.00</strong><small
+            <article class="stat primary"><button id="viewToday" type="button">ดูรายการวันนี้</button><span>รายรับวันนี้</span><strong id="todayTotal">฿0.00</strong><small
                     id="todayCount">0 รายการ</small></article>
             <article class="stat"><span>รายรับเดือนที่เลือก</span><strong id="monthTotal">฿0.00</strong><small
                     id="monthLabel"></small></article>
             <article class="stat"><span>รายการในเดือน</span><strong
-                    id="monthCount">0</strong><small>รายการบริการที่บันทึก</small></article>
+                    id="monthCount">0</strong><small>รายการรายรับและมัดจำ</small></article>
             <article class="stat"><span>เฉลี่ยต่อรายการ</span><strong
                     id="average">฿0.00</strong><small>คำนวณจากเดือนที่เลือก</small></article>
         <article class="stat"><span>ยอดเบิกเดือนที่เลือก</span><strong id="withdrawTotal">฿0.00</strong><small id="withdrawCount">0 รายการ</small></article><article class="stat"><span>คงเหลือเดือนที่เลือก</span><strong id="netTotal">฿0.00</strong><small>รายรับ − ยอดเบิก (ไม่รวมยอดยกมา)</small></article>
@@ -59,23 +59,12 @@
                 <div class="section-title"><span class="step">+</span>
                     <h2 id="formTitle">บันทึกรายรับ</h2>
                 </div>
-                <div class="entry-modes"><button id="incomeMode" type="button" aria-pressed="true">รายรับ</button><button id="withdrawMode" type="button" aria-pressed="false">เบิกเงิน</button></div><form id="entryForm"><label>วันที่ทำรายการ<input id="date" type="date"
-                            required></label><label>ลูกค้าลำดับที่<select id="customer"
-                            required></select></label><label>บริการ / ตัวเลือก<select id="service" required>
-                            <option value="">เลือกบริการ</option>
-                            <option>ทาสีเจลมือ</option>
-                            <option>ทาสีเจลเท้า</option>
-                            <option>ต่อเล็บ</option>
-                            <option>เพ้นท์เล็บ</option>
-                            <option>ถอดเล็บ / ล้างสี</option>
-                            <option>สปามือ / เท้า</option>
-                            <option>อื่น ๆ</option>
-                        </select></label><label>ราคา (บาท)<input id="price" type="number" min="0" max="9999999"
-                            step="0.01" inputmode="decimal" placeholder="0.00" required></label><label>หมายเหตุ <span
-                            class="muted">(ไม่บังคับ)</span><input id="note" maxlength="200"
-                            placeholder="เช่น สีเจล + เพ้นท์ 2 นิ้ว"></label><button class="save" id="save"
-                        type="submit">บันทึกรายการ</button><button id="cancel" type="button"
-                        hidden>ยกเลิกการแก้ไข</button></form>
+                <div class="entry-modes"><button id="incomeMode" type="button" aria-pressed="true">รายรับ</button><button id="withdrawMode" type="button" aria-pressed="false">เบิกเงิน</button><button id="depositMode" type="button" aria-pressed="false">มัดจำ</button></div><form id="entryForm">
+<label>วันที่ทำรายการ<input id="date" type="date" required></label>
+<label>ลูกค้าลำดับที่<select id="customer" required></select></label>
+<label id="depositLinkLabel">ใช้มัดจำที่รับไว้<select id="depositLink"><option value="">ไม่ใช้มัดจำ</option></select></label>
+<label><span id="priceLabel">ยอดค่าบริการเต็ม (บาท)</span><input id="price" type="number" min="0" max="9999999" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+<p id="paymentPreview" class="muted"></p><button class="save" id="save" type="submit">บันทึกรายการ</button><button id="cancel" type="button" hidden>ยกเลิกการแก้ไข</button></form>
             </section>
             <section class="panel ledger">
                 <div class="section-title ledger-title">
@@ -84,20 +73,8 @@
                         <h2>รายการรายรับ / เบิกเงิน</h2>
                     </div><label class="month-filter">เดือนที่แสดง<input id="month" type="month" required></label>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>วันที่</th>
-                                <th>ลูกค้า</th>
-                                <th>บริการ</th>
-                                <th class="amount">ราคา</th>
-                                <th>จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rows"></tbody>
-                    </table>
-                </div>
+                <p class="muted ledger-hint">กดลูกศรข้างวันที่เพื่อดูรายการ • ปิดวันอัตโนมัติเวลา 00:00 น. ของวันถัดไป (เวลาไทย)</p>
+                <div id="rows" class="ledger-days" aria-label="ยอดรวมและรายการแต่ละวัน"></div>
                 <div class="ledger-foot"><span id="resultCount">0 รายการ</span><strong id="tableTotal">รวม
                         ฿0.00</strong></div>
                 <div class="chart-heading">
@@ -108,7 +85,27 @@
         </div>
         <footer>97Pueansao nail studio <span>ยอดคงเหลือคำนวณจากรายรับหักยอดเบิกในเดือนที่เลือก ไม่ใช่ยอดบัญชีธนาคาร</span></footer>
     </main>
-    <dialog id="deleteDialog">
+    <dialog id="dayDialog" aria-labelledby="dayTitle">
+<div class="section-title"><h2 id="dayTitle"></h2><button id="dismissDay" type="button">ปิดหน้าต่าง</button></div>
+<p id="dayStatus"></p><div id="dayTotals" class="day-totals"></div>
+<div class="table-wrap"><table><thead><tr><th>ลูกค้า</th><th>ประเภท</th><th class="amount">รับ / จ่ายจริง</th></tr></thead><tbody id="dayRows"></tbody></table></div>
+<button id="closeDay" class="save" type="button">ปิดร้านวันนี้</button>
+<button id="reopenDay" type="button">เปิดวันเพื่อแก้ไขย้อนหลัง</button>
+<p class="muted">วันที่เปิดแก้ไขจะปิดอัตโนมัติเมื่อถึงเที่ยงคืนวันนี้ หรือกดปิดวันอีกครั้งเมื่อแก้เสร็จ</p>
+<details class="audit-section"><summary>ประวัติการเปลี่ยนแปลง</summary><button id="loadHistory" type="button">โหลดประวัติวัน</button><p id="auditStatus" role="status"></p><div id="auditRows"></div><button id="moreHistory" type="button" hidden>ดูประวัติก่อนหน้า</button></details></dialog>
+<dialog id="settleDialog" aria-labelledby="settleTitle">
+    <h2 id="settleTitle">ชำระส่วนที่เหลือ</h2>
+    <p id="settleSummary"></p>
+    <form id="settleForm">
+        <label>ยอดค่าบริการเต็ม (บาท)<input id="settleTotal" type="number" min="0" max="9999999" step="0.01" inputmode="decimal" placeholder="เช่น 500.00" required></label>
+        <p id="settlePreview" class="settle-preview" role="status" aria-live="polite"></p>
+        <p id="settleMessage" role="status" aria-live="polite"></p>
+        <div class="tools"><button id="cancelSettle" type="button">ยกเลิก</button><button id="confirmSettle" class="save" type="submit">ยืนยันรับเงิน</button></div>
+    </form>
+</dialog>
+<dialog id="reopenDialog" aria-labelledby="reopenTitle"><h2 id="reopenTitle">เปิดวันเพื่อแก้ไขย้อนหลัง</h2><p id="reopenSummary"></p><form id="reopenForm"><label>เหตุผลในการเปิดแก้ไข<textarea id="reopenReason" minlength="3" maxlength="500" required rows="3" placeholder="เช่น แก้ยอดรับที่บันทึกผิด"></textarea></label><p id="reopenMessage" role="status"></p><div class="tools"><button id="cancelReopen" type="button">ยกเลิก</button><button id="confirmReopen" class="save" type="submit">ยืนยันเปิดวัน</button></div></form></dialog>
+<dialog id="closeDayDialog" aria-labelledby="closeDayTitle"><h2 id="closeDayTitle">ยืนยันปิดร้าน?</h2><p id="closeDaySummary"></p><div class="tools"><button id="cancelCloseDay" type="button">ยกเลิก</button><button id="confirmCloseDay" class="save" type="button">ยืนยันปิดร้าน</button></div></dialog>
+<dialog id="deleteDialog">
         <h2>ลบรายการนี้?</h2>
         <p id="deleteSummary"></p>
         <div class="tools"><button id="keep" type="button">เก็บรายการไว้</button><button id="confirmDelete"
