@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff7f8" />
+  <meta name="description" content="จองคิวทำเล็บออนไลน์กับ 97Pueansao nail studio เลือกวันจากปฏิทินและดูช่วงเวลาว่างได้ทันที" />
+  <title>จองคิวทำเล็บ | 97Pueansao nail studio</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="site-header scrolled">
+    <nav class="navbar container">
+      <a class="brand" href="index.html" aria-label="97Pueansao nail studio หน้าแรก">
+        <span class="brand-mark"><img src="assets/logo.jpg" alt="โลโก้ Pueansao Nail Studio" /></span>
+        <span class="brand-text">
+          <strong>97Pueansao</strong>
+          <small>nail studio</small>
+        </span>
+      </a>
+      <a class="nav-cta" href="index.html">← หน้าแรก</a>
+    </nav>
+  </header>
+
+  <main class="section booking-page">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">BOOK YOUR NAILS</span>
+          <h2>จองคิวทำเล็บ</h2>
+        </div>
+        <p>เลือกวันในปฏิทิน ดูช่วงเวลาที่มีคนจองแล้ว เลือกเวลาที่ว่าง แล้วกรอกข้อมูลเพื่อจองคิว ร้านจะโทรยืนยันอีกครั้ง</p>
+      </div>
+
+      <div class="booking-layout">
+        <section class="calendar-card" aria-labelledby="calendarTitle">
+          <div class="calendar-head">
+            <button type="button" id="prevMonth" aria-label="เดือนก่อนหน้า">‹</button>
+            <h3 id="calendarTitle" aria-live="polite"></h3>
+            <button type="button" id="nextMonth" aria-label="เดือนถัดไป">›</button>
+          </div>
+          <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+            <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+          </div>
+          <div class="calendar-grid" id="calendarDays"></div>
+          <p class="calendar-message" id="calendarMessage" aria-live="polite"></p>
+        </section>
+
+        <form class="admin-panel booking-form" id="bookingForm">
+          <span class="section-kicker">YOUR BOOKING</span>
+          <h3 id="selectedDateLabel">เลือกวันในปฏิทิน</h3>
+          <p class="booking-taken" id="bookingTaken" aria-live="polite"></p>
+          <div class="slot-grid" id="slotGrid" role="group" aria-label="เวลาเริ่ม"></div>
+          <label>ถึงเวลา<select id="bookingEnd" required><option value="">เลือกเวลาเริ่มก่อน</option></select></label>
+          <label>ชื่อ<input id="bookingName" type="text" maxlength="60" required autocomplete="name" /></label>
+          <label>เบอร์โทร<input id="bookingPhone" type="tel" maxlength="15" required autocomplete="tel" placeholder="0812345678" /></label>
+          <label>บริการ<input id="bookingService" type="text" maxlength="100" required placeholder="เช่น ทาสีเจล, ต่อเล็บ, เพ้นท์ลาย" /></label>
+          <label>หมายเหตุ (ถ้ามี)<textarea id="bookingNote" maxlength="300" rows="2"></textarea></label>
+          <p class="form-message" id="bookingMessage" aria-live="polite"></p>
+          <button class="btn btn-dark" type="submit">ยืนยันการจอง <span>→</span></button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="booking.js"></script>
+</body>
+</html>

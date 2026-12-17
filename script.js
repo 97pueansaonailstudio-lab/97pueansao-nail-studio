@@ -212,10 +212,13 @@ const adminLoginDialog = document.getElementById("adminLoginDialog");
 const adminGalleryDialog = document.getElementById("adminGalleryDialog");
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminGalleryForm = document.getElementById("adminGalleryForm");
+let afterLogin = () => adminGalleryDialog.showModal();
 
 adminEntry.addEventListener("click", async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
-  (session ? adminGalleryDialog : adminLoginDialog).showModal();
+  afterLogin = () => adminGalleryDialog.showModal();
+  if (session) afterLogin();
+  else adminLoginDialog.showModal();
 });
 
 document.querySelectorAll("[data-close-dialog]").forEach((button) => {
@@ -238,7 +241,7 @@ adminLoginForm.addEventListener("submit", async (event) => {
   adminLoginDialog.close();
   adminLoginForm.reset();
   message.textContent = "";
-  adminGalleryDialog.showModal();
+  afterLogin();
 });
 
 adminGalleryForm.addEventListener("submit", async (event) => {
@@ -274,6 +277,59 @@ document.getElementById("adminLogout").addEventListener("click", async () => {
   await supabaseClient.auth.signOut();
   document.body.classList.remove("admin-mode");
   adminGalleryDialog.close();
+});
+
+// ------------------------------
+// Booking list for the shop (customer page: booking.html)
+// ------------------------------
+const bookingAdminDialog = document.getElementById("bookingAdminDialog");
+const bookingList = document.getElementById("bookingList");
+
+function bangkokDate() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+}
+
+async function renderBookingList() {
+  const message = document.getElementById("bookingAdminMessage");
+  message.textContent = "กำลังโหลด...";
+  const { data, error } = await supabaseClient
+    .from("bookings")
+    .select("id, customer_name, phone, service, booking_date, booking_time, end_time, note")
+    .eq("status", "booked")
+    .gte("booking_date", bangkokDate())
+    .order("booking_date")
+    .order("booking_time");
+  if (error) {
+    message.textContent = `โหลดรายการไม่สำเร็จ: ${error.message}`;
+    return;
+  }
+  message.textContent = data.length ? "" : "ยังไม่มีคิว (ถ้ามีคิวแต่ไม่แสดง ให้เพิ่มบัญชีนี้ในตาราง booking_admins)";
+  bookingList.innerHTML = data.map((booking) => `<li>
+    <div>
+      <strong>${booking.booking_date} ${booking.booking_time.slice(0, 5)}–${booking.end_time.slice(0, 5)}</strong> · ${escapeHtml(booking.customer_name)}
+      <a href="tel:${booking.phone}">${booking.phone}</a>
+      <small>${escapeHtml(booking.service)}${booking.note ? ` — ${escapeHtml(booking.note)}` : ""}</small>
+    </div>
+    <button class="text-button" type="button" data-cancel-booking="${booking.id}">ยกเลิก</button>
+  </li>`).join("");
+}
+
+bookingList.addEventListener("click", async (event) => {
+  const id = event.target.dataset.cancelBooking;
+  if (!id || !confirm("ยกเลิกคิวนี้ใช่หรือไม่?")) return;
+  const { error } = await supabaseClient.from("bookings").update({ status: "cancelled" }).eq("id", id);
+  if (error) return alert(`ยกเลิกไม่สำเร็จ: ${error.message}`);
+  renderBookingList();
+});
+
+document.getElementById("bookingAdminEntry").addEventListener("click", async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  afterLogin = () => {
+    bookingAdminDialog.showModal();
+    renderBookingList();
+  };
+  if (session) afterLogin();
+  else adminLoginDialog.showModal();
 });
 
 supabaseClient.auth.getSession().then(({ data: { session } }) => {

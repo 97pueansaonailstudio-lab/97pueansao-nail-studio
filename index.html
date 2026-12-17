@@ -39,7 +39,7 @@
         <a href="#portfolio">ผลงาน</a>
         <a href="#location">พิกัดร้าน</a>
         <a href="#contact">ติดต่อเรา</a>
-        <a class="nav-cta" href="#contact">จองคิว</a>
+        <a class="nav-cta" href="booking.html">จองคิว</a>
       </div>
     </nav>
   </header>
@@ -208,7 +208,7 @@
             <div class="info-list">
               <div>
                 <span>เวลาเปิด</span>
-                <strong id="shopHours">09:00 - 21:00</strong>
+                <strong id="shopHours">10.30 - 21:00</strong>
               </div>
               <div>
                 <span>การจองคิว</span>
@@ -274,6 +274,11 @@
           </a>
         </div>
 
+        <a class="btn btn-primary booking-cta" href="booking.html">
+          จองคิวออนไลน์
+          <span aria-hidden="true">→</span>
+        </a>
+
         <div class="contact-foot">
           <span>✦</span>
           <p>97Pueansao nail studio — made for your little happy moments.</p>
@@ -297,6 +302,7 @@
 
       <a class="admin-entry" href="accounting.html">บัญชีร้าน / Dashboard</a>
       <button class="admin-entry" id="adminEntry" type="button">จัดการรูปผลงาน</button>
+      <button class="admin-entry" id="bookingAdminEntry" type="button">รายการจองคิว</button>
 
       <a href="#top" class="back-top" aria-label="กลับขึ้นด้านบน">↑</a>
     </div>
@@ -329,6 +335,17 @@
         <button class="text-button" id="adminLogout" type="button">ออกจากระบบ</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="admin-dialog" id="bookingAdminDialog" aria-labelledby="bookingAdminTitle">
+    <div class="admin-panel">
+      <button class="dialog-close" type="button" data-close-dialog="bookingAdminDialog" aria-label="ปิด">×</button>
+      <span class="section-kicker">BOOKINGS</span>
+      <h2 id="bookingAdminTitle">รายการจองคิว</h2>
+      <p>คิวตั้งแต่วันนี้เป็นต้นไป กด «ยกเลิก» เพื่อเปิดช่วงเวลานั้นให้คนอื่นจองได้</p>
+      <ul class="booking-list" id="bookingList"></ul>
+      <p class="form-message" id="bookingAdminMessage" aria-live="polite"></p>
+    </div>
   </dialog>
 
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="รูปผลงานขนาดใหญ่">
