@@ -2,6 +2,7 @@
 // แก้ช่วงเวลาที่รับจองได้ตรงนี้ (เวลาไทย): เวลาแรกคือเริ่มรับคิว เวลาสุดท้ายคือเวลาที่คิวต้องจบ
 const BOOKING_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"];
 const BOOKING_DAYS_AHEAD = 60; // ต้องไม่เกินค่าใน supabase-booking-setup.sql
+const LINE_OA_ID = "@979jusrz"; // Basic ID ของ LINE OA ร้าน (ลิงก์ lin.ee/q9DpJ46)
 
 const supabaseClient = window.supabase?.createClient(
   "https://bfavtiawdvrifhnsmsbt.supabase.co",
@@ -19,6 +20,7 @@ const bookingTaken = document.getElementById("bookingTaken");
 const slotGrid = document.getElementById("slotGrid");
 const bookingEnd = document.getElementById("bookingEnd");
 const bookingMessage = document.getElementById("bookingMessage");
+const bookingLine = document.getElementById("bookingLine");
 
 function bangkokDate(offsetDays = 0) {
   const date = new Date(`${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" })}T00:00:00Z`);
@@ -123,6 +125,7 @@ calendarDays.addEventListener("click", (event) => {
   calendarDays.querySelectorAll(".selected").forEach((cell) => cell.classList.remove("selected"));
   day.classList.add("selected");
   bookingMessage.textContent = "";
+  bookingLine.hidden = true;
   renderDay();
 });
 
@@ -171,6 +174,7 @@ bookingForm.addEventListener("submit", async (event) => {
   };
   const submitButton = bookingForm.querySelector('[type="submit"]');
   submitButton.disabled = true;
+  bookingLine.hidden = true;
   bookingMessage.textContent = "กำลังจองคิว...";
   const { error } = await supabaseClient.from("bookings").insert(booking);
   submitButton.disabled = false;
@@ -186,11 +190,23 @@ bookingForm.addEventListener("submit", async (event) => {
     }
     return;
   }
+  const when = `${thaiDate(booking.booking_date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} เวลา ${booking.booking_time}–${booking.end_time}`;
+  // ลูกค้ากดส่งเองเข้าแชต LINE OA ร้าน พร้อมข้อความที่พิมพ์ไว้ให้ (ไม่ใช้โควตาข้อความของร้าน)
+  const lineText = [
+    "จองคิวทำเล็บ 💅",
+    when,
+    `ชื่อ: ${booking.customer_name}`,
+    `โทร: ${booking.phone}`,
+    `บริการ: ${booking.service}`,
+    booking.note && `หมายเหตุ: ${booking.note}`
+  ].filter(Boolean).join("\n");
+  bookingLine.href = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(lineText)}`;
   bookingForm.reset();
   selectedStart = "";
   await renderCalendar();
   renderDay();
-  bookingMessage.textContent = `จองคิว${selectedDateLabel.textContent} เวลา ${booking.booking_time}–${booking.end_time} เรียบร้อย ร้านจะติดต่อกลับเพื่อยืนยันคิว`;
+  bookingMessage.textContent = `จองคิว${when} เรียบร้อย กดปุ่มด้านล่างเพื่อส่งรายละเอียดเข้า LINE ร้าน ร้านจะตอบยืนยันคิวในแชต`;
+  bookingLine.hidden = false;
 });
 
 renderCalendar();

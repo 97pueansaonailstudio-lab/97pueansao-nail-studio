@@ -974,6 +974,8 @@ button {
 .text-button { color: var(--muted); font-size: .78rem; }
 
 .booking-cta { margin-top: 28px; }
+.line-send { width: 100%; margin-bottom: 12px; }
+.line-send[hidden] { display: none; }
 .admin-panel .booking-taken { margin: 8px 0 0; color: var(--rose); font-size: .8rem; }
 /* Booking page */
 .booking-page { padding-top: 140px; }
