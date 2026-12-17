@@ -79,24 +79,39 @@ const SHOP_CONFIG = {
 
 ช่วงเวลาของคิวห้ามทับกัน (ช่างคนเดียว) ลูกค้าไม่เห็นชื่อหรือเบอร์ของคนอื่น ทดสอบสิทธิ์ด้วย `node booking-db.test.cjs` (ใช้ `PGLITE_MODULE` เหมือนการทดสอบบัญชี)
 
-## แจ้งเตือนคิวใหม่เข้า LINE
+## แจ้งเตือนคิวใหม่เข้ากลุ่ม LINE
 
-เมื่อมีลูกค้าจองคิว ระบบจะส่งข้อความ (วัน เวลา ชื่อ เบอร์ บริการ หมายเหตุ) เข้า LINE ของเจ้าของร้านผ่าน LINE Official Account ของร้าน (LINE Notify ปิดบริการแล้วตั้งแต่ 31 มี.ค. 2025 จึงใช้ Messaging API แทน)
+เมื่อมีลูกค้าจองคิว ระบบจะส่งข้อความ (วัน เวลา ชื่อ เบอร์ บริการ หมายเหตุ) เข้ากลุ่ม LINE ของร้านผ่าน LINE Official Account ของร้าน (LINE Notify ปิดบริการแล้วตั้งแต่ 31 มี.ค. 2025 จึงใช้ Messaging API แทน)
 
-1. เข้า LINE Official Account Manager ของร้าน > ตั้งค่า > Messaging API > เปิดใช้งาน
-2. เข้า LINE Developers Console > เลือก channel ของร้าน
-   - แท็บ Messaging API > Channel access token (long-lived) > กด Issue แล้วคัดลอกไว้
-   - แท็บ Basic settings > คัดลอก «Your user ID» (ขึ้นต้นด้วย U) คือ LINE ของคนที่จะรับแจ้งเตือน และ LINE นี้ต้องเป็นเพื่อนกับ LINE OA ของร้าน
-3. รัน `supabase-booking-line.sql` ใน Supabase SQL Editor
-4. ใส่โทเคนและ User ID ลง Supabase Vault ด้วย SQL Editor (รันครั้งเดียว ห้ามบันทึกโทเคนลงไฟล์ในโปรเจกต์หรือส่งให้คนอื่น):
+**1. เตรียม LINE OA**
+1. LINE Official Account Manager > ตั้งค่า > Messaging API > เปิดใช้งาน
+2. LINE Official Account Manager > ตั้งค่า > ตั้งค่าบัญชี > เปิด «อนุญาตให้บัญชีเข้าร่วมแชทกลุ่ม»
+3. LINE Developers Console > เลือก channel ของร้าน
+   - แท็บ Basic settings: คัดลอก **Channel secret**
+   - แท็บ Messaging API: Channel access token (long-lived) > กด Issue แล้วคัดลอก
+
+โทเคนและ secret ห้ามบันทึกลงไฟล์ในโปรเจกต์หรือส่งให้คนอื่น ใส่เฉพาะในหน้า Supabase ตามขั้นตอนด้านล่าง
+
+**2. ติดตั้ง webhook สำหรับดู Group ID** (ไฟล์ `supabase/functions/line-webhook/index.ts`)
+1. Supabase Dashboard > Edge Functions > Secrets: เพิ่ม `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN`
+2. Edge Functions > Deploy a new function > Via Editor: ตั้งชื่อ `line-webhook` วางโค้ดจากไฟล์ แล้วกด Deploy (ถ้าใช้ Supabase CLI: `supabase functions deploy line-webhook --no-verify-jwt`)
+3. ในหน้าตั้งค่าของฟังก์ชัน `line-webhook` ให้ปิด «Verify JWT» (LINE ไม่ได้ส่ง JWT ของ Supabase มา ระบบใช้ลายเซ็นของ LINE ตรวจแทน)
+4. LINE Developers Console > แท็บ Messaging API > Webhook URL: `https://bfavtiawdvrifhnsmsbt.supabase.co/functions/v1/line-webhook` กด Verify ให้ขึ้น Success แล้วเปิด «Use webhook»
+
+**3. ผูกกลุ่ม**
+1. สร้างกลุ่ม LINE ของร้าน (หรือใช้กลุ่มเดิม) แล้วเชิญ LINE OA ของร้านเข้ากลุ่ม LINE OA จะตอบ Group ID (ขึ้นต้นด้วย C) ในกลุ่ม ถ้าเชิญไว้ก่อนแล้ว ให้พิมพ์ `groupid` ในกลุ่ม
+2. รัน `supabase-booking-line.sql` ใน Supabase SQL Editor (หลัง `supabase-booking-setup.sql`)
+3. ใส่โทเคนและ Group ID ลง Supabase Vault ใน SQL Editor (รันครั้งเดียว):
    ```sql
-   select vault.create_secret('วางโทเคนตรงนี้', 'line_channel_access_token');
-   select vault.create_secret('วาง User ID ตรงนี้', 'line_notify_to');
+   select vault.create_secret('วาง Channel access token', 'line_channel_access_token');
+   select vault.create_secret('วาง Group ID', 'line_notify_to');
    ```
-5. ลองจองหนึ่งคิวจากหน้า `booking.html` แล้วดูว่ามีข้อความเข้า LINE
+4. ลองจองหนึ่งคิวจากหน้า `booking.html` แล้วดูว่ามีข้อความเข้ากลุ่ม
 
 - ถ้าไม่มีข้อความเข้า ดูผลการส่งล่าสุดได้ด้วย `select status_code, content from net._http_response order by created desc limit 5;`
-- เปลี่ยนโทเคน: `select vault.update_secret((select id from vault.secrets where name = 'line_channel_access_token'), 'โทเคนใหม่');`
+- เปลี่ยนกลุ่ม: `select vault.update_secret((select id from vault.secrets where name = 'line_notify_to'), 'Group ID ใหม่');` (ใส่ User ID ขึ้นต้นด้วย U แทนได้ ถ้าต้องการส่งหาคนเดียว)
+- เปลี่ยนโทเคน: `select vault.update_secret((select id from vault.secrets where name = 'line_channel_access_token'), 'โทเคนใหม่');` และแก้ secret ของ Edge Function ด้วย
 - ปิดแจ้งเตือน: `drop trigger booking_line_notify on public.bookings;`
+- ถ้านำ LINE OA ออกจากกลุ่ม แจ้งเตือนจะส่งไม่ได้จนกว่าจะเปลี่ยน Group ID
 
-ถ้าแจ้งเตือนส่งไม่สำเร็จ คิวของลูกค้ายังบันทึกตามปกติ ข้อความแบบ push นับรวมในโควตาข้อความรายเดือนของ LINE OA (แพ็กเกจฟรีมีจำนวนจำกัด ตรวจได้ใน LINE OA Manager)
+ระบบส่งแจ้งเตือนเข้าเฉพาะกลุ่มที่ใส่ไว้ใน Vault ถ้ามีคนอื่นเชิญ LINE OA เข้ากลุ่มของเขา จะได้แค่ Group ID ของกลุ่มเขาเอง ไม่ได้ข้อมูลการจอง ถ้าแจ้งเตือนส่งไม่สำเร็จ คิวของลูกค้ายังบันทึกตามปกติ ข้อความแจ้งเตือนคิวใหม่นับรวมในโควตาข้อความรายเดือนของ LINE OA (แพ็กเกจฟรีมีจำนวนจำกัด ตรวจได้ใน LINE OA Manager) ส่วนข้อความตอบ Group ID ไม่นับโควตา ทดสอบ webhook ด้วย `node line-webhook.test.mjs`

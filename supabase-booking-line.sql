@@ -1,4 +1,4 @@
--- แจ้งเตือนคิวใหม่เข้า LINE ของร้าน (LINE Messaging API) รันหลัง supabase-booking-setup.sql (รันซ้ำได้)
+-- แจ้งเตือนคิวใหม่เข้ากลุ่ม LINE ของร้าน (LINE Messaging API; line_notify_to = Group ID หรือ User ID) รันหลัง supabase-booking-setup.sql (รันซ้ำได้)
 -- โทเคนและ User ID เก็บใน Supabase Vault ห้ามใส่ในไฟล์นี้หรือในหน้าเว็บ (ขั้นตอนอยู่ใน README)
 create extension if not exists pg_net;
 
