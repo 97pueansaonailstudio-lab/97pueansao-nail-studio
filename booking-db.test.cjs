@@ -25,8 +25,11 @@ const assert=require('node:assert/strict');
     await db.exec(sql);
     await db.exec(sql); // rerunnable
     await db.exec(`insert into public.booking_admins values ('00000000-0000-0000-0000-000000000001')`);
-    const {soon,tooFar,past}=(await db.query(`select
+    const {soon,later,weekly,weeklyDow,tooFar,past}=(await db.query(`select
       ((now() at time zone 'Asia/Bangkok')::date+1)::text as soon,
+      ((now() at time zone 'Asia/Bangkok')::date+2)::text as later,
+      ((now() at time zone 'Asia/Bangkok')::date+3)::text as weekly,
+      extract(dow from (now() at time zone 'Asia/Bangkok')::date+3)::int as "weeklyDow",
       ((now() at time zone 'Asia/Bangkok')::date+61)::text as "tooFar",
       ((now() at time zone 'Asia/Bangkok')::date-1)::text as past`)).rows[0];
     const book=(date,time,end,phone='0812345678')=>db.query(
@@ -94,9 +97,39 @@ const assert=require('node:assert/strict');
     await db.exec(`reset role; create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
       returns bigint language plpgsql as $$ begin raise exception 'network down'; end $$;`);
     await as('anon');
-    await book(soon,'19:00','20:00'); // LINE failure must not lose the booking
+    await book(soon,'19:00','20:00','0855555555'); // LINE failure must not lose the booking
     await db.exec('reset role');
     assert.equal((await db.query(`select count(*)::int as n from public.bookings where booking_date=$1 and booking_time='19:00'`,[soon])).rows[0].n,1);
+
+    // phone limit: at most 2 upcoming bookings per phone, admins exempt
+    await as('anon');
+    await assert.rejects(book(later,'09:00','10:00','0899999999'),/booking_phone_limit/,'third upcoming booking for a phone');
+    await book(later,'09:00','10:00','0866666666');
+    await db.exec(`reset role; insert into public.bookings(customer_name,phone,service,booking_date,booking_time,end_time)
+      values('Past','0877777777','gel',$1::date,'09:00','10:00'),('Past','0877777777','gel',$1::date-1,'09:00','10:00')`.replace(/\$1/g,`'${past}'`));
+    await as('anon');
+    await book(later,'11:00','12:00','0877777777'); // past bookings don't count
+    await as('authenticated','00000000-0000-0000-0000-000000000001');
+    await book(later,'13:00','14:00','0899999999'); // admin books for a customer past the limit
+
+    // shop holidays: admins manage them, everyone can read them, nobody can book them
+    const closed=(date,weekday)=>db.query(`insert into public.booking_closed(closed_date,weekday,note) values($1,$2,'holiday')`,[date,weekday]);
+    await closed(later,null);
+    await closed(null,weeklyDow);
+    await assert.rejects(closed(later,null),/booking_closed_one_date/,'same date twice');
+    await assert.rejects(closed(null,null),/check constraint/,'date or weekday required');
+    await assert.rejects(closed(later,1),/check constraint/,'not both');
+    await as('authenticated','00000000-0000-0000-0000-000000000002');
+    await assert.rejects(closed(soon,null),/row-level security/,'non-admin cannot add holidays');
+    await as('anon');
+    await assert.rejects(closed(soon,null),/permission denied/,'anon cannot add holidays');
+    assert.equal((await db.query(`select * from public.booking_closed`)).rows.length,2,'anyone can read holidays');
+    await assert.rejects(book(later,'15:00','16:00','0811111111'),/row-level security/,'closed date');
+    await assert.rejects(book(weekly,'15:00','16:00','0811111111'),/row-level security/,'closed weekday');
+    await as('authenticated','00000000-0000-0000-0000-000000000001');
+    await db.query(`delete from public.booking_closed where closed_date=$1`,[later]);
+    await as('anon');
+    await book(later,'15:00','16:00','0811111111'); // reopened after the holiday is removed
     console.log('booking-db tests passed');
   } finally {
     await db.close();

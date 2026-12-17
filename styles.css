@@ -975,6 +975,12 @@ button {
 
 .booking-cta { margin-top: 28px; }
 .line-send { width: 100%; margin-bottom: 12px; }
+.booking-add { margin-bottom: 18px; }
+.admin-panel .booking-subhead { margin: 28px 0 4px; font-size: 1.1rem; }
+.admin-panel .booking-hint { margin: 0 0 12px; font-size: .78rem; }
+.closed-form { display: grid; gap: 4px; margin-top: 4px; }
+.closed-form .btn { margin-top: 12px; }
+.admin-panel .admin-banner { margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; color: white; background: var(--dark); font-size: .8rem; }
 .line-send[hidden] { display: none; }
 .admin-panel .booking-taken { margin: 8px 0 0; color: var(--rose); font-size: .8rem; }
 /* Booking page */
@@ -993,6 +999,9 @@ button {
 .calendar-day small, .slot small { color: var(--muted); font-size: .64rem; line-height: 1.3; }
 .calendar-day.busy small, .slot.taken small { color: var(--rose); }
 .calendar-day.full { background: var(--pink-soft); }
+.calendar-day.holiday small { color: var(--ink); font-weight: 600; }
+#selectedDateLabel { margin-top: 24px; }
+.admin-panel .booking-summary { margin: 14px 0 0; font-weight: 600; font-size: .9rem; }
 .calendar-day:disabled, .slot:disabled { opacity: .45; cursor: default; }
 .calendar-day.selected, .slot[aria-pressed="true"] { border-color: var(--rose); color: white; background: var(--rose); }
 .calendar-day.selected small, .slot[aria-pressed="true"] small { color: white; }

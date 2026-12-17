@@ -343,8 +343,31 @@
       <span class="section-kicker">BOOKINGS</span>
       <h2 id="bookingAdminTitle">รายการจองคิว</h2>
       <p>คิวตั้งแต่วันนี้เป็นต้นไป กด «ยกเลิก» เพื่อเปิดช่วงเวลานั้นให้คนอื่นจองได้</p>
+      <a class="btn btn-dark booking-add" href="booking.html">+ จองคิวแทนลูกค้า</a>
       <ul class="booking-list" id="bookingList"></ul>
       <p class="form-message" id="bookingAdminMessage" aria-live="polite"></p>
+
+      <h3 class="booking-subhead">วันหยุดร้าน</h3>
+      <p class="booking-hint">ลูกค้าจะจองวันหยุดไม่ได้ คิวที่จองไว้ก่อนตั้งวันหยุดยังอยู่ ให้ยกเลิกเองด้านบน</p>
+      <ul class="booking-list" id="closedList"></ul>
+      <form class="closed-form" id="closedForm">
+        <label>หยุดประจำทุกสัปดาห์
+          <select id="closedWeekday">
+            <option value="">— ไม่เลือก —</option>
+            <option value="0">ทุกวันอาทิตย์</option>
+            <option value="1">ทุกวันจันทร์</option>
+            <option value="2">ทุกวันอังคาร</option>
+            <option value="3">ทุกวันพุธ</option>
+            <option value="4">ทุกวันพฤหัสบดี</option>
+            <option value="5">ทุกวันศุกร์</option>
+            <option value="6">ทุกวันเสาร์</option>
+          </select>
+        </label>
+        <label>หรือหยุดเฉพาะวันที่<input id="closedDate" type="date" /></label>
+        <label>หมายเหตุ (ถ้ามี)<input id="closedNote" type="text" maxlength="100" placeholder="เช่น หยุดสงกรานต์" /></label>
+        <button class="btn btn-dark" type="submit">เพิ่มวันหยุด</button>
+      </form>
+      <p class="form-message" id="closedMessage" aria-live="polite"></p>
     </div>
   </dialog>
 

@@ -54,14 +54,15 @@
         </section>
 
         <form class="admin-panel booking-form" id="bookingForm">
+          <p class="admin-banner" id="adminBanner" hidden>โหมดแอดมิน: จองคิวแทนลูกค้า กรอกชื่อและเบอร์ของลูกค้า</p>
           <span class="section-kicker">YOUR BOOKING</span>
+          <label>บริการ<select id="bookingService" required><option value="">เลือกบริการ</option></select></label>
           <h3 id="selectedDateLabel">เลือกวันในปฏิทิน</h3>
           <p class="booking-taken" id="bookingTaken" aria-live="polite"></p>
           <div class="slot-grid" id="slotGrid" role="group" aria-label="เวลาเริ่ม"></div>
-          <label>ถึงเวลา<select id="bookingEnd" required><option value="">เลือกเวลาเริ่มก่อน</option></select></label>
+          <p class="booking-summary" id="bookingSummary" aria-live="polite"></p>
           <label>ชื่อ<input id="bookingName" type="text" maxlength="60" required autocomplete="name" /></label>
           <label>เบอร์โทร<input id="bookingPhone" type="tel" maxlength="15" required autocomplete="tel" placeholder="0812345678" /></label>
-          <label>บริการ<input id="bookingService" type="text" maxlength="100" required placeholder="เช่น ทาสีเจล, ต่อเล็บ, เพ้นท์ลาย" /></label>
           <label>หมายเหตุ (ถ้ามี)<textarea id="bookingNote" maxlength="300" rows="2"></textarea></label>
           <p class="form-message" id="bookingMessage" aria-live="polite"></p>
           <a class="btn btn-primary line-send" id="bookingLine" href="#" target="_blank" rel="noopener" hidden>ส่งรายละเอียดเข้า LINE ร้าน <span aria-hidden="true">↗</span></a>

@@ -303,7 +303,15 @@ async function renderBookingList() {
     message.textContent = `โหลดรายการไม่สำเร็จ: ${error.message}`;
     return;
   }
-  message.textContent = data.length ? "" : "ยังไม่มีคิว (ถ้ามีคิวแต่ไม่แสดง ให้เพิ่มบัญชีนี้ในตาราง booking_admins)";
+  message.textContent = "";
+  if (!data.length) {
+    // RLS hides every row from non-admins, so an empty list may mean "no permission"
+    const { data: isAdmin } = await supabaseClient.rpc("is_booking_admin");
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    message.textContent = isAdmin
+      ? "ยังไม่มีคิวตั้งแต่วันนี้"
+      : `บัญชี ${user?.email || "นี้"} ยังไม่มีสิทธิ์ดูคิว ให้เจ้าของร้านเพิ่มบัญชีนี้ในตาราง booking_admins (ดู README หัวข้อระบบจองคิวลูกค้า)`;
+  }
   bookingList.innerHTML = data.map((booking) => `<li>
     <div>
       <strong>${booking.booking_date} ${booking.booking_time.slice(0, 5)}–${booking.end_time.slice(0, 5)}</strong> · ${escapeHtml(booking.customer_name)}
@@ -322,11 +330,69 @@ bookingList.addEventListener("click", async (event) => {
   renderBookingList();
 });
 
+// Shop holidays (table booking_closed): customers cannot book these days
+const WEEKDAY_NAMES = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const closedList = document.getElementById("closedList");
+const closedForm = document.getElementById("closedForm");
+const closedMessage = document.getElementById("closedMessage");
+
+async function renderClosedList() {
+  const { data, error } = await supabaseClient
+    .from("booking_closed")
+    .select("id, closed_date, weekday, note")
+    .order("weekday")
+    .order("closed_date");
+  if (error) {
+    closedMessage.textContent = `โหลดวันหยุดไม่สำเร็จ: ${error.message} (รัน supabase-booking-setup.sql อีกครั้งหรือยัง?)`;
+    return;
+  }
+  const upcoming = data.filter((day) => day.weekday !== null || day.closed_date >= bangkokDate());
+  closedList.innerHTML = upcoming.length ? upcoming.map((day) => `<li>
+    <div>
+      <strong>${day.weekday !== null ? `ทุกวัน${WEEKDAY_NAMES[day.weekday]}` : day.closed_date}</strong>
+      ${day.note ? `<small>${escapeHtml(day.note)}</small>` : ""}
+    </div>
+    <button class="text-button" type="button" data-delete-closed="${day.id}">ลบ</button>
+  </li>`).join("") : "<li>ยังไม่มีวันหยุด</li>";
+}
+
+closedForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const weekday = document.getElementById("closedWeekday").value;
+  const date = document.getElementById("closedDate").value;
+  if (!weekday === !date) {
+    closedMessage.textContent = "เลือกวันหยุดประจำสัปดาห์ หรือวันที่ อย่างใดอย่างหนึ่ง";
+    return;
+  }
+  const { error } = await supabaseClient.from("booking_closed").insert({
+    weekday: weekday === "" ? null : Number(weekday),
+    closed_date: date || null,
+    note: document.getElementById("closedNote").value.trim()
+  });
+  if (error) {
+    closedMessage.textContent = error.code === "23505" ? "ตั้งวันนี้เป็นวันหยุดไว้แล้ว" : `เพิ่มวันหยุดไม่สำเร็จ: ${error.message}`;
+    return;
+  }
+  closedForm.reset();
+  closedMessage.textContent = "เพิ่มวันหยุดแล้ว";
+  renderClosedList();
+});
+
+closedList.addEventListener("click", async (event) => {
+  const id = event.target.dataset.deleteClosed;
+  if (!id || !confirm("ลบวันหยุดนี้ ให้ลูกค้าจองวันนั้นได้ใช่หรือไม่?")) return;
+  const { error } = await supabaseClient.from("booking_closed").delete().eq("id", id);
+  if (error) return alert(`ลบไม่สำเร็จ: ${error.message}`);
+  closedMessage.textContent = "";
+  renderClosedList();
+});
+
 document.getElementById("bookingAdminEntry").addEventListener("click", async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
   afterLogin = () => {
     bookingAdminDialog.showModal();
     renderBookingList();
+    renderClosedList();
   };
   if (session) afterLogin();
   else adminLoginDialog.showModal();
